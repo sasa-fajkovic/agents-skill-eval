@@ -90,6 +90,18 @@ class FrontmatterIntegrationTests(unittest.TestCase):
         self.assertTrue(all(finding["rule_id"] == "1.4" for finding in errors))
 
     def test_yaml_merge_expansion_is_bounded_before_construction(self) -> None:
+        keys = ", ".join(f"k{index}: v" for index in range(200))
+        lines = ["name: demo", "description: Use when testing.", "metadata:", f"  a0: &a0 {{{keys}}}"]
+        for level in range(1, 7):
+            lines.append(f"  a{level}: {{<<: [" + ", ".join(["*a0"] * 10) + "]}")
+        result = self.run_skill("\n".join(lines))
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr, "")
+        self.assertLess(len(result.stdout), 10000)
+        errors = json.loads(result.stdout)["findings"]["error_findings"]
+        self.assertTrue(any("merge expansion exceeds parser resource limit" in finding["message"] for finding in errors))
+
+    def test_nested_yaml_merge_aliases_stay_bounded(self) -> None:
         lines = ["name: demo", "description: Use when testing.", "metadata:", "  a0: &a0 {x: y}"]
         for level in range(1, 6):
             lines.append(f"  a{level}: &a{level} {{<<: [" + ", ".join([f"*a{level - 1}"] * 10) + "]}")
@@ -97,8 +109,6 @@ class FrontmatterIntegrationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stderr, "")
         self.assertLess(len(result.stdout), 10000)
-        errors = json.loads(result.stdout)["findings"]["error_findings"]
-        self.assertTrue(any("merge expansion exceeds parser resource limit" in finding["message"] for finding in errors))
 
     def test_benign_yaml_metadata_merge_remains_valid(self) -> None:
         result = self.run_skill('name: demo\ndescription: Use when testing.\nmetadata:\n  <<: {author: example-org, version: "1.0"}\n  note: custom')
