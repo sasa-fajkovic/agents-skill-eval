@@ -5,7 +5,7 @@ go 1.26.10
 require (
 	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/getsentry/sentry-go v0.50.0
-	github.com/redis/go-redis/v9 v9.23.0
+	github.com/redis/go-redis/v9 v9.24.1
 )
 
 require (
