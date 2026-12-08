@@ -1766,3 +1766,73 @@ func TestStripMarkdownFences(t *testing.T) {
 		})
 	}
 }
+
+func TestGitHubFileLocalPathKeepsOnlySkillFolder(t *testing.T) {
+	cases := map[string]string{
+		"SKILL.md":                     "SKILL.md",
+		"demo/SKILL.md":                "demo/SKILL.md",
+		".claude/skills/demo/SKILL.md": "demo/SKILL.md",
+	}
+	for repoPath, want := range cases {
+		if got := gitHubFileLocalPath(repoPath); got != want {
+			t.Fatalf("gitHubFileLocalPath(%q) = %q, want %q", repoPath, got, want)
+		}
+	}
+}
+
+func TestFetchGitHubDirectoryWritesNestedSkillUnderItsFolder(t *testing.T) {
+	oldTransport := http.DefaultTransport
+	defer func() { http.DefaultTransport = oldTransport }()
+
+	files := map[string]string{
+		"/test/skills/main/.claude/skills/demo/SKILL.md":            "---\nname: demo\ndescription: Use when testing.\n---\n# Demo\n",
+		"/test/skills/main/.claude/skills/demo/references/guide.md": "# Guide\n",
+	}
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/repos/test/skills/git/trees/main" {
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"tree": []map[string]string{
+					{"path": ".claude/skills/demo/SKILL.md", "type": "blob"},
+					{"path": ".claude/skills/demo/references", "type": "tree"},
+					{"path": ".claude/skills/demo/references/guide.md", "type": "blob"},
+					{"path": ".claude/skills/other/SKILL.md", "type": "blob"},
+				},
+			})
+			return
+		}
+		body, ok := files[r.URL.Path]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		_, _ = io.WriteString(w, body)
+	}))
+	defer server.Close()
+
+	transport := server.Client().Transport
+	http.DefaultTransport = roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		if req.URL.Host == "api.github.com" || req.URL.Host == "raw.githubusercontent.com" {
+			req.URL.Scheme = "https"
+			req.URL.Host = strings.TrimPrefix(server.URL, "https://")
+		}
+		return transport.RoundTrip(req)
+	})
+
+	rootDir := t.TempDir()
+	target := gitHubTarget{kind: "directory", owner: "test", repo: "skills", ref: "main", path: ".claude/skills/demo"}
+	if err := fetchGitHubDirectory(context.Background(), target, rootDir); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	for _, rel := range []string{"demo/SKILL.md", "demo/references/guide.md"} {
+		if _, err := os.Stat(filepath.Join(rootDir, rel)); err != nil {
+			t.Fatalf("expected %s in upload dir: %v", rel, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(rootDir, ".claude")); !os.IsNotExist(err) {
+		t.Fatalf("expected no repository path prefix in upload dir, got err=%v", err)
+	}
+	if err := validateSingleSkill(rootDir); err != nil {
+		t.Fatalf("unexpected single-skill error: %v", err)
+	}
+}

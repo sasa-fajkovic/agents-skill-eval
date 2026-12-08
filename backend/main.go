@@ -1882,11 +1882,19 @@ func fetchGitHubFile(ctx context.Context, rawURL, rootDir string) error {
 	if target.kind == "directory" {
 		return fetchGitHubDirectory(ctx, target, rootDir)
 	}
-	return fetchGitHubResolvedFile(ctx, target, rootDir)
+	return fetchGitHubResolvedFile(ctx, target, rootDir, gitHubFileLocalPath(target.path))
+}
+
+func gitHubFileLocalPath(repoPath string) string {
+	parent := path.Dir(repoPath)
+	if parent == "." || parent == "/" {
+		return path.Base(repoPath)
+	}
+	return path.Join(path.Base(parent), path.Base(repoPath))
 }
 
 
-func fetchGitHubResolvedFile(ctx context.Context, target gitHubTarget, rootDir string) error {
+func fetchGitHubResolvedFile(ctx context.Context, target gitHubTarget, rootDir, localPath string) error {
 	client := &http.Client{
 		Timeout: 15 * time.Second,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
@@ -1932,7 +1940,10 @@ func fetchGitHubResolvedFile(ctx context.Context, target gitHubTarget, rootDir s
 		return statusError{status: http.StatusBadRequest, message: err.Error()}
 	}
 
-	destination := filepath.Join(rootDir, filepath.FromSlash(target.path))
+	destination := filepath.Join(rootDir, filepath.FromSlash(localPath))
+	if rel, err := filepath.Rel(rootDir, destination); err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return statusError{status: http.StatusBadRequest, message: fmt.Sprintf("invalid GitHub file path %s", target.path)}
+	}
 	if err := os.MkdirAll(filepath.Dir(destination), 0o755); err != nil {
 		return statusError{status: http.StatusInternalServerError, message: fmt.Sprintf("failed to prepare %s", target.fileName)}
 	}
@@ -2162,12 +2173,17 @@ func fetchGitHubDirectory(ctx context.Context, target gitHubTarget, rootDir stri
 	if len(selected) == 0 {
 		return statusError{status: http.StatusBadRequest, message: "GitHub directory must contain SKILL.md or skill.md"}
 	}
+	prefix := strings.Trim(strings.TrimSpace(target.path), "/")
 	for _, entry := range selected {
+		relative, ok := strings.CutPrefix(entry.Path, prefix+"/")
+		if !ok {
+			return statusError{status: http.StatusBadGateway, message: fmt.Sprintf("GitHub listed %s outside %s", entry.Path, prefix)}
+		}
 		fileTarget, err := hydrateGitHubTarget(gitHubTarget{kind: "file", owner: target.owner, repo: target.repo, ref: target.ref, path: entry.Path})
 		if err != nil {
 			return statusError{status: http.StatusBadRequest, message: err.Error()}
 		}
-		if err := fetchGitHubResolvedFile(ctx, fileTarget, rootDir); err != nil {
+		if err := fetchGitHubResolvedFile(ctx, fileTarget, rootDir, path.Join(path.Base(prefix), relative)); err != nil {
 			return err
 		}
 	}
