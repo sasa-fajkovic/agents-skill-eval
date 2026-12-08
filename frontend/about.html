@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About | agents-skill-eval</title>
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#0c0c0c">
+  <link rel="preload" href="/static/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/shared.css">
   <script>
     try {
@@ -13,7 +14,7 @@
         document.documentElement.dataset.theme = storedTheme;
         const themeColorMeta = document.querySelector('meta[name="theme-color"]');
         if (themeColorMeta) {
-          themeColorMeta.setAttribute('content', storedTheme === 'light' ? '#f3f4f6' : '#0a0a0a');
+          themeColorMeta.setAttribute('content', storedTheme === 'light' ? '#faf9f6' : '#0c0c0c');
         }
       }
     } catch (error) {
@@ -22,286 +23,210 @@
     document.documentElement.classList.add('js');
   </script>
   <style>
-    /* About-specific styles — base, cards, layout, and theme from shared.css */
-
-    .section-head h2,
-    .callout h2 {
-      font-size: clamp(36px, 5vw, 58px);
-      line-height: 1.04;
-      letter-spacing: -0.04em;
-    }
-
-    .panel strong,
-    .chart-group strong,
-    .impact-card strong {
-      font-size: 18px;
-      line-height: 1.3;
-    }
-
-    .grid,
-    .how-grid {
+    .report {
       display: grid;
-      gap: 22px;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: var(--split);
+      align-items: start;
+      gap: 24px var(--gx);
+    }
+
+    .report-notes {
+      display: grid;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .report-notes strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .report .code-block {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 860px) {
+      .report {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
   </style>
 </head>
 <body>
-  <header class="site-header site-shell">
-    <a class="brand-lockup" href="/" aria-label="Go to homepage">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">agents-skill-eval</span>
-    </a>
+  <header class="site-header shell">
+    <a class="brand" href="/" aria-label="agents-skill-eval, home">agents-skill-eval<span class="stop" aria-hidden="true">.</span></a>
     <nav class="header-nav" aria-label="Primary">
-      <div class="theme-toggle" role="group" aria-label="Theme selector">
-        <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false">Light</button>
-        <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="true">Dark</button>
+      <div class="nav-links">
+        <a href="/#evaluate">Evaluate</a>
+        <a href="/about" aria-current="page">About</a>
+        <a href="/faq">FAQ</a>
+        <a href="https://github.com/sasa-fajkovic/agents-skill-eval" target="_blank" rel="noreferrer">GitHub</a>
       </div>
-      <a class="nav-link" href="/">Evaluate</a>
-      <a class="nav-link" href="/about">About</a>
-      <a class="nav-link" href="/faq">FAQ</a>
-      <a class="nav-link" href="https://github.com/sasa-fajkovic/agents-skill-eval" target="_blank" rel="noreferrer">GitHub</a>
+      <div class="theme-toggle" role="group" aria-label="Theme">
+        <button type="button" class="theme-option" data-theme-value="light" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg><span class="sr-only">Light</span></button>
+        <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M16.6 12.4A7 7 0 0 1 7.6 3.4a7 7 0 1 0 9 9z"/></svg><span class="sr-only">Dark</span></button>
+      </div>
     </nav>
   </header>
 
-  <main class="site-shell page">
-    <section class="section">
-      <div class="section-head">
-        <span class="section-label">Run boundary</span>
-        <h2>What happens during an evaluation run.</h2>
-        <p>Local folder uploads and GitHub skill URLs feed the same evaluator and return the same report format.</p>
-      </div>
-      <div class="grid">
-        <article class="panel" data-observe>
-          <strong>Equal entry paths</strong>
-        <p>Every evaluation follows the same pipeline regardless of how the skill package is submitted.</p>
-        </article>
-        <article class="panel" data-observe>
-          <strong>Default path</strong>
-          <p>Deterministic checks only. No third-party AI provider is used unless the optional review box is enabled for that run.</p>
-        </article>
-        <article class="panel" data-observe>
-          <strong>Optional AI review</strong>
-          <p>Per-run opt-in. Adds an external review step after deterministic extraction and scoring.</p>
-        </article>
-        <article class="panel" data-observe>
-          <strong>What the evaluator checks</strong>
-          <p>Skill structure, trigger guidance, examples, failure handling, portability cues, and security-sensitive patterns.</p>
-        </article>
-      </div>
+  <main>
+    <section class="page-head shell" aria-labelledby="about-title">
+      <h1 id="about-title">What the evaluator does<span class="stop">.</span></h1>
+      <p class="lead">It scores agent skill packages against the agentskills.io specification and this project's quality policy. Deterministic checks run on every evaluation; AI review is opt-in, one run at a time.</p>
     </section>
 
-    <section class="section">
+    <section class="section shell" id="how-it-works" aria-labelledby="how-title">
       <div class="section-head">
-        <span class="section-label">Efficiency model</span>
-        <h2>Token waste becomes visible fast.</h2>
-        <p>Illustrative estimates only. Exact token and cost savings depend on the runtime, model, prompt framing, and skill quality.</p>
+        <h2 id="how-title">How it works<span class="stop">.</span></h2>
+        <p>Three steps from upload to a structured report.</p>
       </div>
-      <article class="chart-card" data-observe>
-        <div class="stat-strip">
-          <span class="stat-token">~12.4k tokens before cleanup</span>
-          <span class="stat-token">~4.1k tokens after cleanup</span>
-          <span class="stat-token">67% less repeated context</span>
+      <ol class="rows">
+        <li class="row row-keyed">
+          <span class="row-key">01</span>
+          <h3 class="row-title">Upload the whole package</h3>
+          <p class="row-body">Send <code>SKILL.md</code> with its supporting files, as a local folder or a GitHub URL, so the evaluator sees the full skill instead of a lone markdown file.</p>
+        </li>
+        <li class="row row-keyed">
+          <span class="row-key">02</span>
+          <h3 class="row-title">Run deterministic checks</h3>
+          <p class="row-body">The backend validates the package and runs the same Python evaluator that ships as the agent skill. Optional AI review runs only after this step.</p>
+        </li>
+        <li class="row row-keyed">
+          <span class="row-key">03</span>
+          <h3 class="row-title">Read the report</h3>
+          <p class="row-body">A score, a quality tier, the deterministic checklist and every finding with its rule ID, plus the AI review fields when that option is on.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section shell" id="run-boundary" aria-labelledby="boundary-title">
+      <div class="section-head">
+        <h2 id="boundary-title">What happens in a run<span class="stop">.</span></h2>
+        <p>Local folders and GitHub skill URLs feed the same evaluator and return the same report format.</p>
+      </div>
+      <ul class="rows">
+        <li class="row row-split">
+          <h3 class="row-title">Equal entry paths</h3>
+          <p class="row-body">Every evaluation follows the same pipeline, however the skill package arrives.</p>
+        </li>
+        <li class="row row-split">
+          <h3 class="row-title">Deterministic by default</h3>
+          <p class="row-body">Only deterministic checks run. No third-party AI provider is involved unless you enable AI review for that run.</p>
+        </li>
+        <li class="row row-split">
+          <h3 class="row-title">Optional AI review</h3>
+          <p class="row-body">A per-run opt-in. It adds an external review step after deterministic extraction and scoring, and the final score blends 60% deterministic with 40% AI assessment.</p>
+        </li>
+        <li class="row row-split">
+          <h3 class="row-title">What gets checked</h3>
+          <p class="row-body">Thirty checks in four tiers: spec and policy, security, token efficiency and effectiveness. They cover structure, trigger guidance, examples, failure handling, portability and security-sensitive patterns.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section shell" id="why-it-matters" aria-labelledby="matters-title">
+      <div class="section-head">
+        <h2 id="matters-title">Why quality matters<span class="stop">.</span></h2>
+        <p>Skill quality affects cost, triggering and risk. Each concern maps to the checks that look for it.</p>
+      </div>
+      <ul class="rows">
+        <li class="row row-keyed">
+          <span class="row-key">3.1–3.7</span>
+          <h3 class="row-title">Cost</h3>
+          <p class="row-body">Inline code, reference tables, duplicated text and verbose prose are read on every call. Moving them into scripts and reference files lets the agent load them only when needed, and MCP tool definitions add overhead to every API call.</p>
+        </li>
+        <li class="row row-keyed">
+          <span class="row-key">1.2, 4.9</span>
+          <h3 class="row-title">Triggering</h3>
+          <p class="row-body">The description tells an agent when to activate the skill and what it is for. Trigger-query fixtures are checked for structure; real activation rates are not measured.</p>
+        </li>
+        <li class="row row-keyed">
+          <span class="row-key">2.1, 2.2, 2.4</span>
+          <h3 class="row-title">Risk</h3>
+          <p class="row-body">Broad tool instructions, destructive operations without safeguards and hardcoded home-directory paths are flagged before a skill is reused on other machines and teams.</p>
+        </li>
+        <li class="row row-keyed">
+          <span class="row-key">4.1–4.7</span>
+          <h3 class="row-title">Reliability</h3>
+          <p class="row-body">Ambiguous or negative-only instructions, missing examples, defaults or success criteria, steps that break on retry and uniform exit codes leave the agent guessing, so runs behave inconsistently.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section shell" id="report" aria-labelledby="report-title">
+      <div class="section-head">
+        <h2 id="report-title">What a report looks like<span class="stop">.</span></h2>
+        <p>Real evaluator output for a two-line demo skill, trimmed to the fields that matter.</p>
+      </div>
+      <div class="report">
+        <div class="report-notes">
+          <p><strong>96, excellent.</strong> Two warnings at −2 each take the score from 100 to 96.</p>
+          <p><strong>Rule IDs.</strong> Each finding names the check that raised it and why it matters.</p>
+          <p><strong>AI review.</strong> When enabled, the report adds an <code>llm_analysis</code> block and the score becomes the blend.</p>
         </div>
-        <div class="chart-compare">
-          <section class="chart-group poor">
-            <strong>Before optimization</strong>
-            <div class="chart-metrics">
-              <div class="metric-row">
-                <div class="metric-meta">
-                  <span class="metric-name">Trigger precision</span>
-                  <span class="metric-value">42%</span>
-                </div>
-                <div class="metric-track"><div class="metric-fill poor" style="--fill-width:42%"></div></div>
-              </div>
-              <div class="metric-row">
-                <div class="metric-meta">
-                  <span class="metric-name">Context reuse</span>
-                  <span class="metric-value">28%</span>
-                </div>
-                <div class="metric-track"><div class="metric-fill poor" style="--fill-width:28%"></div></div>
-              </div>
-              <div class="metric-row">
-                <div class="metric-meta">
-                  <span class="metric-name">Token efficiency</span>
-                  <span class="metric-value">33%</span>
-                </div>
-                <div class="metric-track"><div class="metric-fill poor" style="--fill-width:33%"></div></div>
-              </div>
-            </div>
-            <p>~12,400 tokens per run. Loose trigger text, vague instructions, and noisy context increase token overhead per activation.</p>
-          </section>
-          <section class="chart-group good">
-            <strong>After optimization</strong>
-            <div class="chart-metrics">
-              <div class="metric-row">
-                <div class="metric-meta">
-                  <span class="metric-name">Trigger precision</span>
-                  <span class="metric-value">94%</span>
-                </div>
-                <div class="metric-track"><div class="metric-fill good" style="--fill-width:94%"></div></div>
-              </div>
-              <div class="metric-row">
-                <div class="metric-meta">
-                  <span class="metric-name">Context reuse</span>
-                  <span class="metric-value">88%</span>
-                </div>
-                <div class="metric-track"><div class="metric-fill good" style="--fill-width:88%"></div></div>
-              </div>
-              <div class="metric-row">
-                <div class="metric-meta">
-                  <span class="metric-name">Token efficiency</span>
-                  <span class="metric-value">91%</span>
-                </div>
-                <div class="metric-track"><div class="metric-fill good" style="--fill-width:91%"></div></div>
-              </div>
-            </div>
-            <p>~4,100 tokens per run. Clear triggers, tighter IO, and portable helper scripts reduce repeated context and wasted turns.</p>
-          </section>
-        </div>
-      </article>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <span class="section-label">How it works</span>
-        <h2>Three steps from upload to structured feedback.</h2>
-        <p>Upload a skill package, run deterministic checks, and review the structured result.</p>
-      </div>
-      <div class="how-grid">
-        <article class="panel" data-observe>
-          <strong>01. Upload SKILL.md plus supporting files</strong>
-          <p>Provide a local folder or GitHub reference so the evaluator can inspect the full skill package instead of a disconnected markdown file.</p>
-        </article>
-        <article class="panel" data-observe>
-          <strong>02. Run deterministic checks</strong>
-          <p>The package is validated and evaluated by the production evaluator. Optional AI review runs only after that deterministic step.</p>
-        </article>
-        <article class="panel" data-observe>
-          <strong>03. Get structured feedback</strong>
-          <p>Results include score, quality tier, deterministic checklist, and optional review fields that are easy to scan and compare.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <span class="section-label">Why it matters</span>
-        <h2>Skill quality affects cost, trigger behavior, and risk.</h2>
-        <p>Well-written skills reduce wasted context, tighten activation boundaries, and expose security problems earlier.</p>
-      </div>
-      <div class="impact-grid">
-        <article class="chart-card gauge-card" data-observe>
-          <span class="mini-label">Trigger quality</span>
-          <strong>Refined skills are much easier for runtimes to activate correctly.</strong>
-          <div class="gauge-shell">
-            <div class="gauge-frame">
-              <svg class="gauge-svg" viewBox="0 0 240 150" role="img" aria-label="Trigger precision 94 percent">
-                <defs>
-                  <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#f97316"></stop>
-                    <stop offset="100%" stop-color="#22c55e"></stop>
-                  </linearGradient>
-                </defs>
-                <path class="gauge-track" d="M 20 130 A 100 100 0 0 1 220 130"></path>
-                <path class="gauge-progress" style="--gauge-offset:18.85" d="M 20 130 A 100 100 0 0 1 220 130"></path>
-              </svg>
-              <div class="gauge-value-wrap">
-                <div class="gauge-value">94%</div>
-                <div class="gauge-note">illustrative trigger precision after cleanup</div>
-              </div>
-            </div>
-            <div class="gauge-range"><span>baseline 72%</span><span>refined 94%</span></div>
-          </div>
-        </article>
-        <article class="impact-card" data-observe>
-          <span class="mini-label">Security signal</span>
-          <div class="stat-number warning">36.82%</div>
-          <strong>Public skill packages often carry avoidable security issues.</strong>
-          <p>Snyk's February 2026 ToxicSkills study found at least one security issue in 36.82% of analyzed public skills.</p>
-          <div class="stat-caption">public skill packages with at least one issue</div>
-        </article>
-        <article class="impact-card" data-observe>
-          <span class="mini-label">Critical exposure</span>
-          <div class="stat-number critical">13.4%</div>
-          <strong>Critical issues are not rare enough to ignore during review.</strong>
-          <p>The same study reported at least one critical issue in 13.4% of public skills, reinforcing why deterministic checks matter.</p>
-          <div class="stat-caption">public skill packages with a critical issue</div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <span class="section-label">Evaluation preview</span>
-        <h2>Preview the result format before running an evaluation.</h2>
-        <p>Preview the score, deterministic checks, and optional AI review fields returned by the live evaluator.</p>
-      </div>
-      <div class="terminal" data-observe>
-        <div class="terminal-bar">
-          <span>sample-result.json</span>
-          <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-        </div>
-        <div class="terminal-body">{
+        <pre class="code-block"><code>{
   "schema_version": "1.0",
   "status": "ok",
-  "skill_name": "dependency-upgrade-reviewer",
-  "overall_score": 92,
+  "skill_name": "demo-skill",
+  "overall_score": 96,
   "overall_tier": "excellent",
-  "summary": "Clear trigger cues, complete examples, and isolated helper scripts keep the activation lean.",
+  "summary": "demo-skill is mostly portable, but it has 2 warning(s), led by no clear success criteria or output contract found.",
   "checks_overview": {
     "checks_total": 30,
-    "checks_passed": 29,
-    "checks_failed": 1
+    "checks_passed": 28,
+    "checks_failed": 2
   },
   "findings": {
-    "total": 1,
+    "total": 2,
     "error_findings": [],
     "warning_findings": [
       {
-        "rule_id": "3.5",
-        "message": "line 42: verbose prose could likely be condensed",
-        "reason": "Verbose prose wastes tokens and buries the actual instruction."
+        "rule_id": "4.6",
+        "message": "no clear success criteria or output contract found",
+        "reason": "Without success criteria the agent cannot determine when the task is complete, risking premature exit or infinite loops."
+      },
+      {
+        "rule_id": "4.8",
+        "message": "skill body is only 2 non-blank lines with no bundled scripts — this is likely too thin to guide an agent effectively",
+        "reason": "Skills with insufficient content cannot guide an agent effectively; redirect/pointer skills provide no actionable instructions."
       }
     ]
   }
-}</div>
+}</code></pre>
       </div>
     </section>
 
-    <section class="callout">
-      <span class="eyebrow">Evaluation model</span>
-      <h2>What the evaluator optimizes for.</h2>
-      <p>High-quality skills reduce wasted context, tighten trigger boundaries, make helper scripts more portable, and surface safety issues before a skill gets reused across teams or runtimes.</p>
+    <section class="band" aria-labelledby="reuse-title">
+      <div class="band-inner shell">
+        <h2 id="reuse-title"><span>Built for</span> <span>reuse.</span></h2>
+        <div class="band-body">
+          <p>The evaluator favors skills that waste less context, trigger within clear boundaries, use portable helper scripts and surface safety issues before they are reused across teams or runtimes.</p>
+          <div class="band-actions">
+            <a class="btn" href="/#evaluate">Evaluate a skill <svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></a>
+            <a class="text-link" href="/faq">Read the FAQ <svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-links">
-      <a href="https://github.com/sasa-fajkovic/agents-skill-eval" target="_blank" rel="noreferrer">GitHub</a>
-      <a href="https://linkedin.com/in/sasa-fajkovic" target="_blank" rel="noreferrer">LinkedIn</a>
-      <a href="https://sasa-fajkovic.com/" target="_blank" rel="noreferrer">sasa-fajkovic.com</a>
+  <footer class="site-footer shell">
+    <div class="footer-top">
+      <a class="brand" href="/" aria-label="agents-skill-eval, home">agents-skill-eval<span class="stop" aria-hidden="true">.</span></a>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/sasa-fajkovic/agents-skill-eval" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://linkedin.com/in/sasa-fajkovic" target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href="https://sasa-fajkovic.com/" target="_blank" rel="noreferrer">sasa-fajkovic.com</a>
+      </nav>
     </div>
-    <div class="footer-version" id="footer-version"></div>
+    <div class="footer-bottom">
+      <span>Open source on GitHub.</span>
+      <div class="footer-version" id="footer-version"></div>
+    </div>
   </footer>
 
   <script src="/static/shared.js"></script>
-  <script>
-    const observedElements = Array.from(document.querySelectorAll('[data-observe]'));
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries, activeObserver) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) {
-            return;
-          }
-          entry.target.classList.add('is-visible');
-          activeObserver.unobserve(entry.target);
-        });
-      }, { threshold: 0.2 });
-      observedElements.forEach((element) => observer.observe(element));
-    } else {
-      observedElements.forEach((element) => element.classList.add('is-visible'));
-    }
-  </script>
 </body>
 </html>

@@ -8,7 +8,7 @@
     const resolvedTheme = theme === 'light' ? 'light' : 'dark';
     document.documentElement.dataset.theme = resolvedTheme;
     if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', resolvedTheme === 'light' ? '#f3f4f6' : '#0a0a0a');
+      themeColorMeta.setAttribute('content', resolvedTheme === 'light' ? '#faf9f6' : '#0c0c0c');
     }
     themeButtons.forEach((button) => {
       const isActive = button.dataset.themeValue === resolvedTheme;
