@@ -16,6 +16,10 @@ on:
       - 'docker/**'
       - '.github/workflows/publish-app.yml'
 
+concurrency:
+  group: publish-app
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
