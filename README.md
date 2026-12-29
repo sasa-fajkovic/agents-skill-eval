@@ -204,7 +204,7 @@ Droplet behavior:
 
 - polls GHCR every 60 seconds
 - pulls the latest image
-- restarts only after a healthy app start
+- removes the old container, starts its replacement, then checks `/health`
 
 Runtime secrets live on the droplet, not in GitHub Actions.
 
